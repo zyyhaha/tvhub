@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090c">
+  <meta name="robots" content="index,follow">
+  <meta name="description" content="TvHub：按分类浏览全网影视片源，点开即找线路；也能一次搜索比对多源，浏览器内真实试播、自动换源。">
+  <title>TvHub · 全网影视聚合搜索</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TvHub">
+  <meta property="og:title" content="TvHub · 全网影视聚合搜索">
+  <meta property="og:description" content="TvHub：按分类浏览全网影视片源，点开即找线路；也能一次搜索比对多源，浏览器内真实试播、自动换源。">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="TvHub · 全网影视聚合搜索">
+  <meta name="twitter:description" content="TvHub：按分类浏览全网影视片源，点开即找线路；也能一次搜索比对多源，浏览器内真实试播、自动换源。">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TvHub">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/tv.css">
+</head>
+<body>
+  <div class="page-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/" aria-label="TvHub 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="13" width="48" height="38" rx="8" stroke="currentColor" stroke-width="3.2"/>
+            <path d="M16 13v38M48 13v38" stroke="currentColor" stroke-width="3.2"/>
+            <path d="M16 21h7M16 30h7M16 39h7M16 47h7M41 21h7M41 30h7M41 39h7M41 47h7" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M28 24v16l13-8z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text"><strong>TvHub</strong><small>影视聚合</small></span>
+      </a>
+
+      <nav class="nav" aria-label="主导航">
+        <a href="#/" data-nav="home">首页</a>
+        <a href="#/discover" data-nav="discover">榜单</a>
+        <a class="nav-sources" href="#/sources" data-nav="sources">片源</a>
+      </nav>
+
+      <form class="header-search-form" id="globalSearch" role="search">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <input id="globalKeyword" type="search" autocomplete="off" spellcheck="false" placeholder="片名、剧名或演员" aria-label="搜索影视">
+        <button type="submit">搜索</button>
+      </form>
+
+      <a class="avatar-btn" href="#/library" data-nav="library" aria-label="我的片匣" title="我的片匣">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.4" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M5.5 19c.7-3.3 3.2-5 6.5-5s5.8 1.7 6.5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="app" class="wrap" aria-live="polite"></main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>TvHub 只做聚合，不存储、不转码影片；收藏与进度只保存在当前浏览器。</p>
+    </div>
+  </footer>
+
+  <nav class="tabbar" aria-label="底部导航">
+    <a href="#/" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span>首页</span>
+    </a>
+    <a href="#/discover" data-tab="discover">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V10M12 19V5M19 19v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3.5 19h17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>榜单</span>
+    </a>
+    <button type="button" id="tabSearch" data-tab="search">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>搜索</span>
+    </button>
+    <a href="#/library" data-tab="library">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span>我的</span>
+    </a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="wrap noscript">TvHub 需要 JavaScript 才能搜索和播放，请开启后重试。</div>
+  </noscript>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

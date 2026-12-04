@@ -1,0 +1,741 @@
+/* TV 模式：只在 html.tv 下生效，普通网页不受影响。
+ *
+ * 视觉参考 Apple TV：纯黑底、模糊海报铺出的大幅首屏、白色焦点光晕、克制的灰色小字。
+ * 基准是电视壳真实的 CSS 视口 960×540（dpr 2，物理 1920×1080）。
+ * 1rem = 16 设计像素 = 1.6667vw，1280/1920 宽的盒子会等比放大。
+ *
+ * 老电视 WebView 是 Chromium 83：没有 flex gap、aspect-ratio、inset，
+ * 这里一律用 grid gap / 显式高度 / 长写属性，不依赖新特性。
+ */
+
+html.tv {
+  font-size: 1.6667vw;
+  scrollbar-width: none;
+  background: #000;
+
+  --tv-black: #000;
+  --tv-text: #f5f5f7;
+  --tv-dim: rgba(235, 235, 245, 0.62);
+  --tv-faint: rgba(235, 235, 245, 0.4);
+  --tv-panel: rgba(255, 255, 255, 0.08);
+  --tv-radius: 0.5rem;
+  --tv-header: 3.25rem;
+  --tv-gutter: 2.5rem;
+  --tv-row-gap: 1.1rem;
+
+  /* Apple TV 的界面是纯黑 + 白色焦点；金色仍留给品牌和高亮，别在电视上丢掉识别度 */
+  --serif: var(--sans);
+}
+
+html.tv::-webkit-scrollbar,
+html.tv body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+html.tv body {
+  font-size: 0.9375rem;
+  background: #000;
+  color: var(--tv-text);
+}
+
+/* 四周留 overscan：55 寸电视边缘常被裁掉一点 */
+html.tv .wrap {
+  width: 100%;
+  max-width: none;
+  padding: 0 var(--tv-gutter);
+}
+
+/* 顶栏浮在首屏大图上，内容整体下移一个顶栏高度 */
+html.tv #app {
+  padding-top: var(--tv-header);
+}
+
+html.tv .page-glow {
+  display: none;
+}
+
+/* ---------- 顶栏 ---------- */
+
+html.tv .site-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 60;
+  border-bottom: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+html.tv .site-header.is-scrolled {
+  background: rgba(0, 0, 0, 0.86);
+  -webkit-backdrop-filter: blur(1.2rem);
+  backdrop-filter: blur(1.2rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html.tv .header-inner {
+  height: var(--tv-header);
+  gap: 1.75rem;
+  flex-wrap: nowrap;
+}
+
+html.tv .brand {
+  gap: 0.65rem;
+}
+
+html.tv .brand-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 0.4rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--tv-text);
+  /* Chromium 83 的 flex 没有 gap，图标和文字的间距只能靠 margin */
+  margin-right: 0.65rem;
+}
+
+html.tv .brand-mark svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+html.tv .brand-text strong {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* 电视上「影视聚合」这种副标只会显得拥挤 */
+html.tv .brand-text small {
+  display: none;
+}
+
+html.tv .nav {
+  flex: 0 0 auto;
+  gap: 0.15rem;
+}
+
+html.tv .nav a {
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.45rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--tv-dim);
+  white-space: nowrap;
+}
+
+html.tv .nav a.active {
+  color: var(--tv-text);
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html.tv .nav a.nav-sources {
+  display: block;
+}
+
+html.tv .header-search-form {
+  flex: 0 0 auto;
+  width: 15rem;
+  max-width: 15rem;
+  height: 2rem;
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html.tv .header-search-form input {
+  padding-left: 1.75rem;
+  font-size: 0.8125rem;
+}
+
+html.tv .header-search-form .search-icon {
+  left: 0.6rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--tv-faint);
+}
+
+html.tv .header-search-form button {
+  height: 1.6rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--tv-text);
+  font-size: 0.75rem;
+}
+
+html.tv .avatar-btn {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html.tv .avatar-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ---------- 区块标题 ---------- */
+
+html.tv .section {
+  padding: 1.4rem 0 0.3rem;
+}
+
+/* 电视上 nav 已经告诉你当前在哪，kicker 这种装饰性小字只会占竖向空间 */
+html.tv .kicker {
+  display: none;
+}
+
+html.tv .section-head {
+  margin-bottom: 0.7rem;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
+html.tv .section-head h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+html.tv .section-note {
+  font-size: 0.75rem;
+  color: var(--tv-faint);
+}
+
+html.tv .discover-body {
+  gap: 1.5rem;
+}
+
+/* ---------- 首页横向片单 ---------- */
+
+html.tv .shelf {
+  gap: 0.5rem;
+}
+
+html.tv .shelf-head h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* 备注和「全部 N 部」在电视上属于次要信息，留标题和「查看全部」就够 */
+html.tv .shelf-head-side > span {
+  display: none;
+}
+
+html.tv .shelf-more {
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--tv-faint);
+}
+
+html.tv .shelf-more svg {
+  width: 0.6rem;
+  height: 0.6rem;
+}
+
+/* 一屏正好 6 张：宽度按容器算，换分辨率不会变成 4 张或 8 张 */
+/* 负 margin 抵掉左右内边距，让海报左缘和标题对齐，同时给焦点光晕留出溢出的空间 */
+html.tv .shelf-track {
+  grid-auto-columns: calc((100% - 5 * var(--tv-row-gap)) / 6);
+  gap: var(--tv-row-gap);
+  margin: 0 -0.4rem;
+  padding: 0.15rem 0.4rem 0.9rem;
+}
+
+html.tv .shelf-card {
+  gap: 0.4rem;
+}
+
+html.tv .shelf-poster {
+  height: 11.2rem;
+  border-color: transparent;
+  border-radius: var(--tv-radius);
+  background: #111318;
+}
+
+html.tv .shelf-name {
+  margin-top: 0.1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(245, 245, 247, 0.86);
+}
+
+html.tv .shelf-meta {
+  font-size: 0.6875rem;
+  color: var(--tv-faint);
+}
+
+html.tv .shelf-rate {
+  top: 0.35rem;
+  left: 0.35rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.3rem;
+  background: rgba(0, 0, 0, 0.6);
+  color: #f4c15d;
+  font-size: 0.625rem;
+}
+
+html.tv .shelf-rank {
+  font-size: 0.625rem;
+}
+
+html.tv .shelf-tag {
+  padding: 0.05rem 0.3rem;
+  font-size: 0.5625rem;
+}
+
+html.tv .shelf-more-poster b {
+  font-size: 0.75rem;
+}
+
+html.tv .shelf-more-poster small {
+  font-size: 0.625rem;
+}
+
+html.tv .shelf-more-arrow {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+html.tv .shelf-more-arrow svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* ---------- 搜索 / 榜单网格 ---------- */
+
+html.tv .search-view {
+  padding-top: 0.9rem;
+}
+
+html.tv .search-head {
+  margin-bottom: 0.4rem;
+}
+
+html.tv .search-head h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html.tv .search-meta,
+html.tv .search-status {
+  font-size: 0.75rem;
+}
+
+html.tv .filter-label {
+  font-size: 0.6875rem;
+  color: var(--tv-faint);
+}
+
+html.tv .filter-chip {
+  padding: 0.3rem 0.65rem;
+  border-color: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--tv-dim);
+}
+
+/* 分类 tabs：电视上要够大，遥控器左右切换时焦点环不出界 */
+html.tv .browse-tabs {
+  margin: 1rem 0 0.2rem;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+html.tv .browse-tab {
+  padding: 0.5rem 0.9rem 0.65rem;
+  font-size: 0.95rem;
+}
+
+html.tv .browse-tab::after {
+  left: 0.9rem;
+  right: 0.9rem;
+}
+
+html.tv .browse-head h1 {
+  margin-top: 0.2rem;
+  font-size: 1.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html.tv .browse-note {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--tv-faint);
+}
+
+/* 遥控器操作不了原生 select，TV 端固定按相关度排序 */
+html.tv .sort-wrap {
+  display: none;
+}
+
+html.tv .poster-grid,
+html.tv .board-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.5rem var(--tv-row-gap);
+}
+
+html.tv .poster-frame {
+  border-color: transparent;
+  border-radius: var(--tv-radius);
+  background: #111318;
+}
+
+html.tv .poster-title {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgba(245, 245, 247, 0.86);
+}
+
+html.tv .poster-sub,
+html.tv .poster-remarks {
+  font-size: 0.6875rem;
+  color: var(--tv-faint);
+}
+
+html.tv .page-head h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html.tv .page-head p {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--tv-faint);
+}
+
+html.tv .play-hint {
+  width: 3rem;
+  height: 3rem;
+}
+
+html.tv .source-dots .dot {
+  width: 0.4rem;
+  height: 0.4rem;
+}
+
+/* ---------- 详情 ---------- */
+
+html.tv .watch-layout {
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 1rem;
+}
+
+html.tv .source-panel {
+  top: 3.9rem;
+  max-height: calc(100vh - 5.6rem);
+  padding: 0.75rem;
+  border-color: rgba(255, 255, 255, 0.07);
+  border-radius: var(--tv-radius);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html.tv .sp-retest {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+}
+
+/* 选中的线路和选集都用「半透明白底 + 白字」，选中态和焦点态不会打架 */
+html.tv .sp-line.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 0.35rem;
+}
+
+html.tv .sp-line-badge {
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.25rem;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+html.tv .detail-title {
+  margin: 0.35rem 0.1rem 0;
+  gap: 0.6rem;
+}
+
+html.tv .detail-title h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+html.tv .detail-meta,
+html.tv .detail-remarks {
+  font-size: 0.75rem;
+}
+
+html.tv .ep-head {
+  margin-bottom: 0.6rem;
+  gap: 0.6rem;
+}
+
+html.tv .ep-head h2 {
+  font-size: 1.0625rem;
+}
+
+html.tv .ep-head p {
+  font-size: 0.6875rem;
+}
+
+html.tv .ep-grid {
+  grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+  gap: 0.4rem;
+  max-height: 13rem;
+}
+
+html.tv .ep-btn {
+  padding: 0.45rem 0.25rem;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.75rem;
+  color: var(--tv-dim);
+}
+
+html.tv .ep-btn.active {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-weight: 600;
+}
+
+html.tv .filter-chip.is-active {
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-weight: 600;
+}
+
+html.tv .sp-row {
+  padding: 0.45rem 0.5rem;
+  border-top-color: rgba(255, 255, 255, 0.07);
+  font-size: 0.75rem;
+}
+
+html.tv .player-actions .btn {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.75rem;
+}
+
+/* 详情页顶部的上一集/下一集和下面的选集重复，电视上省掉，把首屏让给选集 */
+html.tv .watch-main .player-actions {
+  display: none;
+}
+
+/* ---------- 片库 / 设置 ---------- */
+
+html.tv .lib-block {
+  margin-top: 1.2rem;
+}
+
+html.tv .lib-block h2 {
+  margin-bottom: 0.6rem;
+  font-size: 1.0625rem;
+}
+
+/* 空状态收成一条细栏就够了，电视上不需要那么高的虚线框 */
+html.tv .empty {
+  padding: 1.1rem 1rem;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.07);
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--tv-faint);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+html.tv .source-row {
+  padding: 0.6rem 0.9rem;
+  border-color: transparent;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 0.75rem;
+}
+
+/* 电视上不需要看接口地址，去掉这行一屏能多放好几个片源 */
+html.tv .source-main code {
+  display: none;
+}
+
+html.tv .source-actions button {
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+}
+
+/* 开关用系统绿，和 iOS / Apple TV 的开关一致 */
+html.tv .switch span {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+html.tv .switch input:checked + span {
+  background: #30d158;
+}
+
+html.tv .switch input:checked + span::after {
+  background: #fff;
+}
+
+html.tv .btn {
+  padding: 0.45rem 0.9rem;
+  border-color: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--tv-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+html.tv .btn-primary {
+  border-color: transparent;
+  background: #f5f5f7;
+  color: #000;
+  font-weight: 600;
+}
+
+html.tv .btn-ghost {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 电视上不显示滚动条，但保留滚动能力 */
+html.tv .shelf-track::-webkit-scrollbar,
+html.tv .ep-grid::-webkit-scrollbar,
+html.tv .source-panel::-webkit-scrollbar,
+html.tv .filter-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ---------- 焦点态：遥控器没有 hover，焦点就是唯一反馈 ---------- */
+
+/* Apple TV 的做法是白色光晕 + 轻微放大，比金色描边更干净；电视上要够厚才看得出来 */
+html.tv .shelf-card:focus .shelf-poster,
+html.tv .poster-card:focus .poster-frame {
+  transform: scale(1.06);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 0.16rem rgba(255, 255, 255, 0.96),
+    0 0 1.4rem rgba(255, 255, 255, 0.24),
+    0 1.4rem 2.8rem rgba(0, 0, 0, 0.8);
+}
+
+html.tv .shelf-card:focus .shelf-name,
+html.tv .poster-card:focus .poster-title {
+  color: #fff;
+}
+
+html.tv .shelf-card:focus,
+html.tv .poster-card:focus,
+html.tv .shelf-more-card:focus {
+  outline: none;
+}
+
+html.tv .poster-card:focus .play-hint {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+html.tv a:focus,
+html.tv button:focus,
+html.tv input:focus,
+html.tv [tabindex]:focus {
+  outline: 0.13rem solid rgba(255, 255, 255, 0.92);
+  outline-offset: 0.12rem;
+}
+
+html.tv .nav a:focus,
+html.tv .avatar-btn:focus,
+html.tv .header-search-form button:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+html.tv .ep-btn:focus,
+html.tv .filter-chip:focus,
+html.tv .sp-row:focus,
+html.tv .btn:focus,
+html.tv .source-row:focus {
+  outline: 0.13rem solid rgba(255, 255, 255, 0.92);
+  outline-offset: 0.1rem;
+  color: #fff;
+}
+
+html.tv .ep-btn:focus,
+html.tv .filter-chip:focus {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+html.tv .player-overlay:focus {
+  outline: 0.15rem solid rgba(255, 255, 255, 0.92);
+  outline-offset: -0.35rem;
+}
+
+html.tv .player-overlay.is-hidden {
+  visibility: hidden;
+}
+
+/* ---------- Chromium 83 没有 flex gap：关键行用 margin 兜底 ---------- */
+
+html.tv .detail-title > * + *,
+html.tv .detail-title-main > * + *,
+html.tv .detail-meta > * + *,
+html.tv .ep-title > * + *,
+html.tv .shelf-head-side > * + *,
+html.tv .player-actions > * + *,
+html.tv .filter-row > * + *,
+html.tv .ep-head > * + *,
+html.tv .sp-row > * + * {
+  margin-left: 0.45rem;
+}
+
+html.tv .section-head > * + *,
+html.tv .shelf-head > * + * {
+  margin-left: 1rem;
+}
+
+html.tv .source-actions > * + * {
+  margin-left: 0.2rem;
+}
+
+html.tv .nav a + a {
+  margin-left: 0.15rem;
+}
+
+html.tv .btn > * + * {
+  margin-left: 0.35rem;
+}
+
+/* ---------- 大屏上可以省掉的东西 ---------- */
+
+html.tv .tabbar,
+html.tv .site-footer {
+  display: none;
+}
+
+/* ---------- Chromium 83 兜底：没有 aspect-ratio，用 padding 撑出比例 ---------- */
+
+@supports not (aspect-ratio: 16 / 9) {
+  html.tv .poster-frame {
+    height: 0;
+    padding-top: 150%;
+  }
+
+  html.tv .player-shell {
+    height: 0;
+    padding-top: 56.25%;
+  }
+}
